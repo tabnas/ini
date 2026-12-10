@@ -22,28 +22,20 @@ path = "src/lib.rs"
 
 [dependencies]
 # The engine, the relaxed-JSON grammar this plugin layers on, and the
-# block hoovering plugin it lexes values with are all consumed as
-# SIBLING CHECKOUTS, the standard tabnas development model: clone
-# https://github.com/tabnas/parser, https://github.com/tabnas/jsonic and
-# https://github.com/tabnas/hoover next to this repo. All three are on
-# crates.io, but this committed manifest names them by path alone, so there
-# is no registry version to fall back on; crates-release.yml rewrites the
-# paths into crates.io requirements when it publishes this crate.
-#
-# Clone https://github.com/tabnas/json as well. It gets no entry here,
-# because it is tabnas-jsonic that depends on it, but cargo reads the
-# whole manifest graph before it compiles anything, so without that
-# checkout nothing here resolves.
-tabnas = { package = "tabnas-parser", path = "../../parser/rs" }
-tabnas-jsonic = { path = "../../jsonic/rs" }
+# block hoovering plugin it lexes values with, as published on crates.io
+# (jsonic brings in the JSON core, tabnas-json, itself). Every dependency
+# names a published version, never a path to a checkout beside this one:
+# the crate is built and tested against what a consumer gets.
+tabnas = { package = "tabnas-parser", version = "0.12.22" }
+tabnas-jsonic = "0.7.12"
 # The default features: the three blocks are built as typed `Block`
 # values here, so hoover's `serde_json` reader of the shared data shape
 # is not needed and hoover keeps the engine as its only dependency.
-tabnas-hoover = { path = "../../hoover/rs" }
+tabnas-hoover = "0.3.15"
 indexmap = "2"
 serde_json = { version = "1.0", features = ["preserve_order"] }
 
 [dev-dependencies]
 # The shared fixture loader, runner and divergence register: one loader
 # in three languages, so the rows mean the same thing in every runtime.
-tabnas-support = { path = "../../support/rs", features = ["serde_json"] }
+tabnas-support = { version = "0.3.9", features = ["serde_json"] }

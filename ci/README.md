@@ -36,15 +36,16 @@ Both of these were staged here and now run from `.github/workflows/`:
 
 - **`rust.yml`** - the Rust gate: `ci/rust/run.sh`, which is
   formatting, the build, the tests, the doctests, clippy with warnings
-  denied, and a lockfile check. It runs on the MSRV toolchain named in
+  denied, each `--locked`. It runs on the MSRV toolchain named in
   `rs/Cargo.toml` rather than on stable, so a change needing a newer
   compiler fails here instead of passing and breaking for anyone
   honouring `rust-version`.
 
-  It needs no secrets, but it does need sibling checkouts: the engine,
-  the JSON core, jsonic, hoover and the fixture runner are all path
-  dependencies on repositories beside this one, so the job clones each
-  before running the script. Its `paths` filters list the grammar
-  (`ini-grammar.jsonic`) and the embedder (`ts/embed-grammar.js`)
-  alongside `rs/**`, because a grammar change reaches the Rust crate
-  through them.
+  It needs no secrets and no sibling checkouts: every crate comes from
+  crates.io at the version `rs/Cargo.lock` records, and the job clones
+  no other repository. Until 10 December 2026 it cloned the engine, the
+  JSON core, jsonic, hoover and the fixture runner beside the checkout,
+  for a manifest that took them by path. Its `paths` filters list the
+  grammar (`ini-grammar.jsonic`) and the embedder
+  (`ts/embed-grammar.js`) alongside `rs/**`, because a grammar change
+  reaches the Rust crate through them.
