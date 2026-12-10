@@ -36,7 +36,8 @@ const Debug = loadDebug()
 // it and these tests always run. The skip exists only for consumers running
 // the suite outside the package. Guard it: if the dependency IS installed but
 // failed to load, that is a real failure, not an absence — a silent skip
-// there would hide a broken build of the sibling behind a green tick.
+// there would hide a broken install, or a broken build of a sibling linked
+// for local work, behind a green tick.
 const debugInstalled = (() => {
   try {
     req.resolve('@tabnas/debug')
@@ -51,8 +52,9 @@ if (!Debug && (debugInstalled || process.env.TABNAS_DEBUG_PATH)) {
     '@tabnas/debug resolves on disk' +
       (process.env.TABNAS_DEBUG_PATH ? ' (or TABNAS_DEBUG_PATH is set)' : '') +
       ' but could not be loaded. Refusing to skip: a skip here would hide a ' +
-      'broken sibling build behind a green tick. Build the sibling ' +
-      '(cd ../../debug/ts && npm run build) and re-run.',
+      'broken install behind a green tick. Reinstall it (npm install in ts/), ' +
+      'or build the sibling linked for local work ' +
+      '(cd ../../debug/ts && npm run build), and re-run.',
   )
 }
 

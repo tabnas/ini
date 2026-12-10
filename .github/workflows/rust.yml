@@ -1,6 +1,6 @@
 # The Rust gate. Standalone rather than an arm of ci.yml, because ci.yml
 # calls the org-shared polyglot workflow, which builds the TypeScript and
-# Go halves against a cloned sibling closure and takes no Rust input:
+# Go halves from npm and the Go module proxy and takes no Rust input:
 # this file needs no change there.
 name: Rust
 
@@ -68,29 +68,7 @@ jobs:
       - name: Keep line endings as committed
         run: git config --global core.autocrlf false
 
-      # Checked out into a NAMED directory. rs/Cargo.toml takes the
-      # engine as `path = "../../parser/rs"` (and the jsonic base
-      # grammar, the hoover block lexer and the fixture runner the same
-      # way), which resolves relative to rs/, so the siblings have to sit
-      # beside this checkout rather than inside it. A bare
-      # `actions/checkout` into the workspace root leaves nowhere for
-      # them to go.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          path: ini
-
-      # Sibling main, not a release: rs/Cargo.toml names these crates by
-      # path (they are on crates.io, but the committed manifest stays
-      # path-only), so this is the only resolution there is. It is also the
-      # one CI already uses for Go, so both ports are measured against the
-      # same engine.
-      - name: Clone the sibling crates
-        run: |
-          git clone --depth 1 https://github.com/tabnas/parser.git parser
-          git clone --depth 1 https://github.com/tabnas/json.git json
-          git clone --depth 1 https://github.com/tabnas/jsonic.git jsonic
-          git clone --depth 1 https://github.com/tabnas/hoover.git hoover
-          git clone --depth 1 https://github.com/tabnas/support.git support
 
       # Pinned to the MSRV in rs/Cargo.toml rather than to `stable`, so
       # this fails on a change that needs a newer compiler instead of
@@ -111,6 +89,9 @@ jobs:
           rustup default 1.85
 
       # Everything else lives in the script so this file and a
-      # contributor's local run cannot say different things.
+      # contributor's local run cannot say different things. Every
+      # dependency comes from crates.io, at the version rs/Cargo.lock
+      # records, as a consumer of the crate gets it: no other repository
+      # is cloned.
       - name: Rust gate
-        run: ini/ci/rust/run.sh
+        run: ci/rust/run.sh

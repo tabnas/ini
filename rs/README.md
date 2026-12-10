@@ -175,21 +175,13 @@ dependencies are not passed on to its dependents, so `tabnas-ini` alone
 does not put `tabnas` or `tabnas_jsonic` in your extern prelude. Only
 `IniError` is re-exported.
 
-In this repository the engine, jsonic and hoover are taken by path from
-sibling checkouts instead, so clone `https://github.com/tabnas/parser`,
-`https://github.com/tabnas/jsonic`, `https://github.com/tabnas/hoover`
-and `https://github.com/tabnas/json` next to it. `json` gets no entry in
-`Cargo.toml`, and it is not optional: `tabnas-jsonic` reaches the
-strict-JSON core through its own path dependency on `../../json/rs`.
-Cargo reads every manifest in the graph before it compiles anything, so
-without that checkout the build stops while resolving. The release
-workflow swaps those paths for crates.io versions when it publishes this
-crate.
+This repository's own `Cargo.toml` names the engine and jsonic the same
+way, as `tabnas-parser` and `tabnas-jsonic` on crates.io, and takes the
+hoover block lexer from there too, as `tabnas-hoover`.
 
-Running this crate's own test suite needs a fifth checkout,
-`https://github.com/tabnas/support`, which holds the shared fixture
-loader and runner. It is a development dependency, so a crate that only
-consumes the library does not need it.
+Running this crate's own test suite also takes `tabnas-support`, the
+shared fixture loader and runner, from crates.io. It is a development
+dependency, so a crate that only consumes the library does not need it.
 
 ## Differences from the canonical TypeScript
 
@@ -252,16 +244,16 @@ Any difference in what a document PARSES TO is recorded in
 
 ## Build and test
 
-The engine, the jsonic core, the hoover block lexer, and the fixture
-runner are path dependencies on sibling checkouts, so there is nothing to
-fetch:
+Every dependency comes from crates.io, at the version `Cargo.lock`
+records, and cargo fetches each on the first build:
 
 ```bash
 cargo test --all-targets
 ```
 
 Or, from the repository root, `make test-rs`. For what CI would say,
-including formatting and the lockfile check, run `ci/rust/run.sh`.
+including formatting and `--locked` on every command, run
+`ci/rust/run.sh`.
 
 The suite runs every shared `../test/spec/*.tsv` fixture, the same files
 the TypeScript and Go suites run, discovered by listing the directory so
